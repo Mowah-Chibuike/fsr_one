@@ -26,7 +26,7 @@ public:
 
         danger_distance_ = get_parameter("danger_distance").as_double();
         warning_distance_ = get_parameter("warning_distance").as_double();
-        std::string scan_topic = get_parameter("scan").as_string();
+        std::string scan_topic = get_parameter("scan_topic").as_string();
         std::string safety_stop_topic = get_parameter("safety_stop_topic").as_string();
 
         scan_sub_ = create_subscription<sensor_msgs::msg::LaserScan>(scan_topic, 10, std::bind(&SafetyStop::scan_sub_cb, this, _1));
