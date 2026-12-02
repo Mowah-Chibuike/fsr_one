@@ -41,14 +41,20 @@ def generate_launch_description():
         package="controller_manager",
         executable="spawner",
         arguments=["joint_state_broadcaster"],
-        output="screen"
+        output="screen",
+        parameters=[
+            {"use_sim_time": False}
+        ]
     )
     
     diff_drive_controller_spawner = Node(
         package="controller_manager",
         executable="spawner",
         arguments=["diffbot_base_controller"],
-        output="screen"
+        output="screen",
+        parameters=[
+            {"use_sim_time": False}
+        ]
     )
 
     return LaunchDescription([
