@@ -32,8 +32,8 @@ def generate_launch_description():
         executable="ros2_control_node",
         parameters=[
             {"robot_description": robot_description},
+            os.path.join(fsr_controllers, "config", "fsr_controllers.yaml"),
             {"use_sim_time":      False},
-            os.path.join(fsr_controllers, "config", "fsr_controllers.yaml")
         ]
     )
 
