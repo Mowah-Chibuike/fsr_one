@@ -136,7 +136,15 @@ hardware_interface::CallbackReturn DiffDriveArduinoHardware::on_configure(
   {
     comms_.disconnect();
   }
-  comms_.connect(cfg_.device, cfg_.baud_rate, cfg_.timeout_ms);
+  try {
+    comms_.connect(cfg_.device, cfg_.baud_rate, cfg_.timeout_ms);
+  } catch (const std::exception & e) {
+    RCLCPP_ERROR(rclcpp::get_logger("DiffDriveArduinoHardware"),
+                "Failed to open '%s': %s", cfg_.device.c_str(), e.what());
+    return hardware_interface::CallbackReturn::ERROR;
+  }
+
+  rclcpp::sleep_for(std::chrono::seconds(2));
   RCLCPP_INFO(rclcpp::get_logger("DiffDriveArduinoHardware"), "Successfully configured!");
 
   return hardware_interface::CallbackReturn::SUCCESS;
