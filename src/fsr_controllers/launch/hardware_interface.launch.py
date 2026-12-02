@@ -22,9 +22,8 @@ def generate_launch_description():
         package="robot_state_publisher",
         executable="robot_state_publisher",
         parameters=[
-            {"robot_description": robot_description,
-                "use_sim_time": False
-            }
+            {"robot_description": robot_description},
+            {"use_sim_time": False}
         ]
     )
 
@@ -32,9 +31,8 @@ def generate_launch_description():
         package="controller_manager",
         executable="ros2_control_node",
         parameters=[
-            {"robot_description": robot_description,
-             "use_sim_time":      False
-            },
+            {"robot_description": robot_description},
+            {"use_sim_time":      False},
             os.path.join(fsr_controllers, "config", "fsr_controllers.yaml")
         ]
     )
