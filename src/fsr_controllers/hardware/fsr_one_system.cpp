@@ -223,4 +223,4 @@ hardware_interface::return_type DiffDriveArduinoHardware::write(
 
 #include "pluginlib/class_list_macros.hpp"
 PLUGINLIB_EXPORT_CLASS(
-  fsr_control_arduino::DiffDriveArduinoHardware, hardware_interface::SystemInterface)
+  fsr_controllers::DiffDriveArduinoHardware, hardware_interface::SystemInterface)
