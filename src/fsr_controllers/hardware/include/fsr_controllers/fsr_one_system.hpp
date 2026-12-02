@@ -20,7 +20,7 @@
 #include "fsr_controllers/arduino_comms.hpp"
 #include "fsr_controllers/wheel.hpp"
 
-namespace fsr_control_arduino
+namespace fsr_controllers
 {
 class DiffDriveArduinoHardware : public hardware_interface::SystemInterface
 {
