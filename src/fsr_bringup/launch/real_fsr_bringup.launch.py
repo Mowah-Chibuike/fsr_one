@@ -24,7 +24,7 @@ def generate_launch_description():
     def include(dir, filename):
         return IncludeLaunchDescription(
             PythonLaunchDescriptionSource(os.path.join(dir, filename)),
-            launch_arguments={'use_sim_time': False}.items(),
+            launch_arguments={'use_sim_time': 'false'}.items(),
         )
 
     hardware_interface = include(controllers_pkg_dir, 'hardware_interface.launch.py')
