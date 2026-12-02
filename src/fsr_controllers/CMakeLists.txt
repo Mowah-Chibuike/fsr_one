@@ -59,7 +59,6 @@ install(
   DIRECTORY launch config ros2_control
   DESTINATION share/fsr_controllers
 )
-install(TARGETS )
 
 
 install(TARGETS fsr_controllers
