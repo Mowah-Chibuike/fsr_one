@@ -8,9 +8,10 @@ endif()
 # find dependencies
 find_package(ament_cmake REQUIRED)
 find_package(nav2_map_server REQUIRED)
+find_package(slam_toolbox)
 
 install(
-  DIRECTORY maps
+  DIRECTORY maps config launch
   DESTINATION share/${PROJECT_NAME}
 )
 
