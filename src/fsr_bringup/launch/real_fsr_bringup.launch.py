@@ -62,6 +62,17 @@ def generate_launch_description():
         return launch_descr
     
     hardware_interface = include(controllers_pkg_dir, 'hardware_interface.launch.py')
+
+    laser_driver = Node(
+        package="rplidar_ros",
+        executable="rplidar_node",
+        name="rplidar_node",
+        parameters=[
+            os.path.join(get_package_share_directory("fsr_bringup"), "config", "rplidar_a1.yaml")
+        ],
+        output="screen"
+    )
+
     local_localization = include(localization_pkg_dir, 'local_localization.launch.py', {'use_sim_time': use_sim_time})
     global_localization = include(localization_pkg_dir, 'global_localization.launch.py', condition=UnlessCondition(use_slam))
     slam_launch = include(mapping_pkg_dir, 'slam.launch.py', condition=IfCondition(use_slam))
@@ -72,6 +83,7 @@ def generate_launch_description():
         use_slam_arg,
         imu_node,
         hardware_interface,
+        laser_driver,
         TimerAction(period=5.0, actions=[local_localization]),
         TimerAction(period=8.0, actions=[global_localization]),
         TimerAction(period=8.0, actions=[slam_launch]),
