@@ -42,24 +42,24 @@ def generate_launch_description():
 
     def include(dir, filename, args=None, condition=None):
     
-            if args is None:
-                args={'use_sim_time': use_sim_time}
-            else:
-                args['use_sim_time'] = use_sim_time
+        if args is None:
+            args={'use_sim_time': use_sim_time}
+        else:
+            args['use_sim_time'] = use_sim_time
 
-            if condition is None:
-                launch_descr = IncludeLaunchDescription(
-                    PythonLaunchDescriptionSource(os.path.join(dir, filename)),
-                    launch_arguments=args.items(),
-                )
-            else:
-                launch_descr = IncludeLaunchDescription(
-                    PythonLaunchDescriptionSource(os.path.join(dir, filename)),
-                    launch_arguments=args.items(),
-                    condition=condition
-                )
-    
-            return launch_descr
+        if condition is None:
+            launch_descr = IncludeLaunchDescription(
+                PythonLaunchDescriptionSource(os.path.join(dir, filename)),
+                launch_arguments=args.items(),
+            )
+        else:
+            launch_descr = IncludeLaunchDescription(
+                PythonLaunchDescriptionSource(os.path.join(dir, filename)),
+                launch_arguments=args.items(),
+                condition=condition
+            )
+
+        return launch_descr
     
     hardware_interface = include(controllers_pkg_dir, 'hardware_interface.launch.py')
     local_localization = include(localization_pkg_dir, 'local_localization.launch.py', {'use_sim_time': use_sim_time})
