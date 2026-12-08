@@ -28,13 +28,19 @@ def generate_launch_description():
         description='Use simulation clock',
     )
 
-    def include(dir, filename):
+    def include(dir, filename, args=None):
+
+        if args is None:
+            args={'use_sim_time': use_sim_time}
+        else:
+            args['use_sim_time'] = use_sim_time
+
         return IncludeLaunchDescription(
             PythonLaunchDescriptionSource(os.path.join(dir, filename)),
-            launch_arguments={'use_sim_time': use_sim_time}.items(),
+            launch_arguments=args.items(),
         )
 
-    gazebo = include(display_pkg_dir, 'gazebo.launch.py')
+    gazebo = include(display_pkg_dir, 'gazebo.launch.py', {'world_name': 'no_roof_small_warehouse'})
     local_localization = include(localization_pkg_dir, 'local_localization.launch.py')
     global_localization = include(localization_pkg_dir, 'global_localization.launch.py')
     teleop_mux = include(controllers_pkg_dir, 'twist_mux_control.launch.py')

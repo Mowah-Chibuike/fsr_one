@@ -41,7 +41,7 @@ def generate_launch_description():
         name="map_saver_server",
         output="screen",
         parameters=[
-            {"save_map_timeout": 5},
+            {"save_map_timeout": 5.0},
             {"use_sim_time": use_sim_time},
             {"free_thresh_default": 0.196},
             {"occupied_thresh_default": 0.65}
@@ -50,7 +50,7 @@ def generate_launch_description():
 
     nav2_lifecycle_manager = Node(
         package="nav2_lifecycle_manager",
-        executable="nav2_lifecycle_manager",
+        executable="lifecycle_manager",
         name="lifecycle_manager",
         output="screen",
         parameters=[

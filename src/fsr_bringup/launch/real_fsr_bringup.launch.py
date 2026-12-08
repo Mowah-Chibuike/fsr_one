@@ -6,9 +6,25 @@ from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, Time
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+from launch.conditions import IfCondition, UnlessCondition
 
 
 def generate_launch_description():
+
+    declare_use_sim_time = DeclareLaunchArgument(
+        'use_sim_time',
+        default_value='false',
+        description='Use simulation clock',
+    )
+
+    use_sim_time = LaunchConfiguration('use_sim_time')
+
+    use_slam_arg = DeclareLaunchArgument(
+         'use_slam',
+         default_value='false'
+    )
+
+    use_slam = LaunchConfiguration('use_slam')
 
     localization_pkg_share = get_package_share_directory('fsr_localization')
     localization_pkg_dir = os.path.join(localization_pkg_share, 'launch')
@@ -16,26 +32,48 @@ def generate_launch_description():
     controllers_pkg_share = get_package_share_directory('fsr_controllers')
     controllers_pkg_dir = os.path.join(controllers_pkg_share, 'launch')
 
+    mapping_pkg_share = get_package_share_directory('fsr_mapping')
+    mapping_pkg_dir = os.path.join(mapping_pkg_share, 'launch')
+
     imu_node = Node(
         package="fsr_utils",
         executable="mpu6050_driver.py"
     )
 
-    def include(dir, filename):
-        return IncludeLaunchDescription(
-            PythonLaunchDescriptionSource(os.path.join(dir, filename)),
-            launch_arguments={'use_sim_time': 'false'}.items(),
-        )
+    def include(dir, filename, args=None, condition=None):
+    
+            if args is None:
+                args={'use_sim_time': use_sim_time}
+            else:
+                args['use_sim_time'] = use_sim_time
 
+            if condition is None:
+                launch_descr = IncludeLaunchDescription(
+                    PythonLaunchDescriptionSource(os.path.join(dir, filename)),
+                    launch_arguments=args.items(),
+                )
+            else:
+                launch_descr = IncludeLaunchDescription(
+                    PythonLaunchDescriptionSource(os.path.join(dir, filename)),
+                    launch_arguments=args.items(),
+                    condition=condition
+                )
+    
+            return launch_descr
+    
     hardware_interface = include(controllers_pkg_dir, 'hardware_interface.launch.py')
-    local_localization = include(localization_pkg_dir, 'local_localization.launch.py')
-    global_localization = include(localization_pkg_dir, 'global_localization.launch.py')
+    local_localization = include(localization_pkg_dir, 'local_localization.launch.py', {'use_sim_time': use_sim_time})
+    global_localization = include(localization_pkg_dir, 'global_localization.launch.py', condition=UnlessCondition(use_slam))
+    slam_launch = include(mapping_pkg_dir, 'slam.launch.py', condition=IfCondition(use_slam))
     teleop_mux = include(controllers_pkg_dir, 'twist_mux_control.launch.py')
 
     return LaunchDescription([
+        declare_use_sim_time,
+        use_slam_arg,
         imu_node,
         hardware_interface,
         TimerAction(period=5.0, actions=[local_localization]),
         TimerAction(period=8.0, actions=[global_localization]),
+        TimerAction(period=8.0, actions=[slam_launch]),
         teleop_mux,
     ])
