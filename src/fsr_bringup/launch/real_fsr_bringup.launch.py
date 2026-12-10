@@ -73,7 +73,7 @@ def generate_launch_description():
         output="screen"
     )
 
-    local_localization = include(localization_pkg_dir, 'local_localization.launch.py', {'use_sim_time': use_sim_time})
+    local_localization = include(localization_pkg_dir, 'local_localization.launch.py'   )
     global_localization = include(localization_pkg_dir, 'global_localization.launch.py', condition=UnlessCondition(use_slam))
     slam_launch = include(mapping_pkg_dir, 'slam.launch.py', condition=IfCondition(use_slam))
     teleop_mux = include(controllers_pkg_dir, 'twist_mux_control.launch.py')
