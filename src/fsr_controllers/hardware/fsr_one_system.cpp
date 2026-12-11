@@ -198,7 +198,7 @@ hardware_interface::return_type DiffDriveArduinoHardware::read(
     return hardware_interface::return_type::ERROR;
   }
 
-  if (!comms_.read_encoder_values(enc_l, enc_r))
+  if (!comms_.read_encoder_values(wheel_l.enc, wheel_r.enc))
   {
     RCLCPP_WARN_THROTTLE(rclcpp::get_logger("DiffDriveArduinoHardware"),
       *rclcpp::Clock::make_shared(), 1000, "Encoder read failed, holding last position");
