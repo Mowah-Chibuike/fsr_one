@@ -3,9 +3,11 @@
 
 // #include <cstring>
 #include <sstream>
-// #include <cstdlib>
 #include <libserial/SerialPort.h>
 #include <iostream>
+#include <cerrno>
+#include <climits>
+#include <cstdlib>
 
 
 LibSerial::BaudRate convert_baud_rate(int baud_rate)
@@ -54,27 +56,26 @@ public:
   }
 
 
-  std::string send_msg(const std::string &msg_to_send, bool print_output = true)
+  std::string send_msg(const std::string &msg_to_send, bool print_output = false)
   {
-    serial_conn_.FlushIOBuffers(); // Just in case
+    serial_conn_.FlushIOBuffers();
     serial_conn_.Write(msg_to_send);
 
-    std::string response = "";
+    std::string response;
+    last_send_ok_ = false;
     try
     {
-      // Responses end with \r\n so we will read up to (and including) the \n.
       serial_conn_.ReadLine(response, '\n', timeout_ms_);
+      last_send_ok_ = !response.empty() && response.back() == '\n';
     }
     catch (const LibSerial::ReadTimeout&)
     {
-        std::cerr << "The ReadByte() call has timed out." << std::endl ;
+      response.clear();   // never let a partial line escape
+      std::cerr << "The ReadByte() call has timed out." << std::endl;
     }
 
     if (print_output)
-    {
-    
       std::cout << "Sent: " << msg_to_send << " Recv: " << response << std::endl;
-    }
 
     return response;
   }
@@ -85,18 +86,30 @@ public:
     std::string response = send_msg("\r");
   }
 
-  void read_encoder_values(int &val_1, int &val_2)
+  bool read_encoder_values(int &val_1, int &val_2)
   {
     std::string response = send_msg("e\r");
+    if (!last_send_ok_) return false;
 
-    std::string delimiter = " ";
-    size_t del_pos = response.find(delimiter);
-    std::string token_1 = response.substr(0, del_pos);
-    std::string token_2 = response.substr(del_pos + delimiter.length());
+    const char *s = response.c_str();
+    char *end1 = nullptr, *end2 = nullptr;
 
-    val_1 = std::atoi(token_1.c_str());
-    val_2 = std::atoi(token_2.c_str());
+    errno = 0;
+    long a = std::strtol(s, &end1, 10);
+    if (end1 == s || *end1 != ' ') return false;
+
+    long b = std::strtol(end1 + 1, &end2, 10);
+    if (end2 == end1 + 1) return false;
+    if (*end2 != '\r' && *end2 != '\n') return false;
+
+    if (errno == ERANGE || a < INT_MIN || a > INT_MAX || b < INT_MIN || b > INT_MAX)
+      return false;
+
+    val_1 = static_cast<int>(a);
+    val_2 = static_cast<int>(b);
+    return true;
   }
+
   void set_motor_values(int val_1, int val_2)
   {
     std::stringstream ss;
@@ -114,6 +127,7 @@ public:
 private:
     LibSerial::SerialPort serial_conn_;
     int timeout_ms_;
+    bool last_send_ok_ = false;
 };
 
 #endif // DIFFDRIVE_ARDUINO_ARDUINO_COMMS_HPP
