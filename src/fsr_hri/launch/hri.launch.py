@@ -42,6 +42,14 @@ def generate_launch_description():
         description='Use simulation clock',
     )
 
+    use_browser_arg = DeclareLaunchArgument(
+        'use_browser',
+        default_value='false',
+        description='Use browser',
+    )
+
+    use_browser = LaunchConfiguration('use_browser')
+
     rosbridge_node = Node(
         package='rosbridge_server',
         executable='rosbridge_websocket',
@@ -90,12 +98,14 @@ def generate_launch_description():
             'MOZ_ENABLE_WAYLAND': '1',
             'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/run/user/1000/bus',
         },
+        condition=IfCondition(use_browser)
     )
 
     return LaunchDescription([
         mock_nav_arg,
         mock_travel_arg,
         web_port_arg,
+        use_browser_arg,
         rosbridge_port_arg,
         launch_rosbridge_arg,
         use_sim_time_arg,
