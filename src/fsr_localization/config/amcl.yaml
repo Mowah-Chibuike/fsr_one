@@ -11,8 +11,8 @@ amcl:
 
     set_initial_pose: True           
     initial_pose:
-      x: -0.0993
-      y: 0.649
+      x: 0.572
+      y: 0.123
       z: 0.0
       yaw: -1.5708
 
