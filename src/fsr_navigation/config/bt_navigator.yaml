@@ -6,7 +6,7 @@ bt_navigator:
     odom_topic: /odometry/filtered
     transform_tolerance: 0.3
     default_server_timeout: 1000
-    dt_loop_duration: 10
+    dt_loop_duration: 50
     wait_for_service_timeout: 1000
     default_nav_to_pose_bt_xml: ""
     default_nav_through_poses_bt_xml: ""
