@@ -30,12 +30,12 @@ controller_server:
       # Rotation shim: rotate in place toward the path before handing over to RPP
       angular_dist_threshold: 0.785
       forward_sampling_distance: 0.5
-      rotate_to_heading_angular_vel: 1.0
+      rotate_to_heading_angular_vel: 1.6
       max_angular_accel: 3.2
       simulate_ahead_time: 1.0
 
       # Regulated Pure Pursuit
-      desired_linear_vel: 0.25            # slow and steady for carrying food
+      desired_linear_vel: 0.3            # slow and steady for carrying food
       lookahead_dist: 0.6
       min_lookahead_dist: 0.3
       max_lookahead_dist: 0.9
