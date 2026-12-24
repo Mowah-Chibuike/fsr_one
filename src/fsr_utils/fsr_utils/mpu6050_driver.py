@@ -32,7 +32,7 @@ class MPU6050_Driver(Node):
         super().__init__("mpu6050_driver")
 
         self.pub_ = self.create_publisher(Imu, "/imu/out", 10)
-        self.frequency_ = 0.03
+        self.frequency_ = 0.02
 
         self.imu_msg_ = Imu()
         self.imu_msg_.header.frame_id = "base_footprint"
